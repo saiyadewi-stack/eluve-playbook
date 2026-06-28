@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Success Journey - Eluve Playbook</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .timeline {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 40px;
+            overflow-x: auto;
+            padding-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .timeline {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+        
+        .phase {
+            flex: 1;
+            min-width: 280px;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .phase:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        
+        .phase-header {
+            padding: 20px;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .phase-1 .phase-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .phase-2 .phase-header { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .phase-3 .phase-header { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .phase-4 .phase-header { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        
+        .phase-icon {
+            font-size: 24px;
+        }
+        
+        .phase-content {
+            padding: 20px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+            background: #fafafa;
+        }
+        
+        .phase.active .phase-content {
+            max-height: 1000px;
+        }
+        
+        .phase-content h3 {
+            font-size: 14px;
+            color: #667eea;
+            margin-bottom: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .action-item {
+            background: white;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 3px solid #667eea;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        .action-item.active-status { border-left-color: #43e97b; }
+        .action-item.slowing-status { border-left-color: #f5576c; }
+        .action-item.dormant-status { border-left-color: #ff6b6b; }
+        
+        .action-item strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 6px;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            margin: 4px 4px 0 0;
+        }
+        
+        .badge-active {
+            background: #d4f4dd;
+            color: #2d6a3e;
+        }
+        
+        .badge-slowing {
+            background: #ffe4e1;
+            color: #8b3a3a;
+        }
+        
+        .badge-dormant {
+            background: #ffcccc;
+            color: #8b0000;
+        }
+        
+        .output {
+            background: #e8f5e9;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            margin-top: 10px;
+            border: 1px solid #a5d6a7;
+        }
+        
+        .output::before {
+            content: "✓ OUTPUT: ";
+            font-weight: 600;
+            color: #2e7d32;
+        }
+        
+        .weekly-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .weekly-section h2 {
+            color: #667eea;
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .checklist {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .checklist {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+        
+        .checklist-item input[type="checkbox"] {
+            margin-top: 3px;
+            cursor: pointer;
+        }
+        
+        .toggle-btn {
+            width: 100%;
+            padding: 10px;
+            background: white;
+            border: none;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-right: 15px;
+        }
+        
+        .toggle-btn::after {
+            content: "▼";
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+        
+        .phase.active .toggle-btn::after {
+            transform: rotate(180deg);
+        }
+        
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .status-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .status-card {
+            padding: 15px;
+            border-radius: 8px;
+            color: white;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        .status-card.active {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        
+        .status-card.slowing {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+        
+        .status-card.dormant {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+        }
+        
+        .status-card h4 {
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .status-card p {
+            font-size: 12px;
+            opacity: 0.95;
+        }
+        
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        .clarification {
+            background: #fff3cd;
+            border-left: 3px solid #ffc107;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #856404;
+        }
+        
+        .clarification::before {
+            content: "📌 ";
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1>📘 Doctor Success Journey</h1>
+            <p>Click each phase to see detailed actions and daily routines</p>
+        </div>
+        
+        <!-- TIMELINE PHASES -->
+        <div class="timeline">
+            <!-- PHASE 1: WEEK 1 -->
+            <div class="phase active phase-1" onclick="togglePhase(this)">
+                <button class="toggle-btn">
+                    <span>🚀 Week 1: Launch</span>
+                </button>
+                <div class="phase-content">
+                    <h3>Tujuan</h3>
+                    <p style="margin-bottom: 15px; color: #555; font-size: 13px;">Pastikan dokter bisa login dan dapat support awal penggunaan.</p>
+                    
+                    <h3>Day 1 - Go-Live</h3>
+                    <div class="action-item">
+                        <strong>🔔 ASAP setelah Go-Live</strong>
+                        ☐ Hubungi OPD Manager (confirm setup selesai)<br>
+                        ☐ Cek: ada dokter yang error?
+                        <div class="output">List dokter dengan masalah teknis (jika ada)</div>
+                    </div>
+                    
+                    <div class="action-item">
+                        <strong>⏰ Dalam 1-2 jam</strong>
+                        ☐ Buka monitoring tool [TBD]<br>
+                        ☐ Cek: berapa dokter yang sudah login?<br>
+                        ☐ Hubungi dokter yang belum bisa login
+                        <div class="output">List dokter yang sudah aktif vs belum</div>
+                    </div>
+                    
+                    <h3 style="margin-top: 20px;">Day 2-5 - Daily Monitoring</h3>
+                    <div class="action-item">
+                        <strong>📱 Setiap Pagi (08:00)</strong>
+                        ☐ Buka monitoring tool<br>
+                        ☐ Hitung: berapa dokter pakai kemarin?<br>
+                        ☐ Siapa yang belum coba?
+                    </div>
+                    
+                    <div class="action-item">
+                        <strong>☎️ Siang-Sore (11:00-16:00)</strong>
+                        ☐ Hubungi dokter yang belum/baru pakai<br>
+                        ☐ Tanya: ada yang membingungkan?<br>
+                        ☐ Catat feedback ke tracking sheet [TBD]
+                    </div>
+                    
+                    <h3 style="margin-top: 20px;">Day 6-7 - Week Summary</h3>
+                    <div class="action-item">
+                        <strong>📊 Hari Kamis</strong>
+                        ☐ Buat weekly summary (% adoption)<br>
+                        ☐ Kategorikan dokter: ACTIVE vs NOT STARTED vs PROBLEM<br>
+                        ☐ Hubungi dokter yang masih bermasalah
+                        <div class="output">Weekly adoption report</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PHASE 2: WEEK 2-MONTH 1 -->
+            <div class="phase phase-2" onclick="togglePhase(this)">
+                <button class="toggle-btn">
+                    <span>⚡ Week 2 - Month 1: Active Management</span>
+                </button>
+                <div class="phase-content">
+                    <h3>Tujuan</h3>
+                    <p style="margin-bottom: 15px; color: #555; font-size: 13px;">Monitor adoption. Identifikasi dan intervensi dokter yang mulai tidak aktif.</p>
+                    
+                    <h3>Status Dokter</h3>
+                    <div class="status-grid">
+                        <div class="status-card active">
+                            <h4>✓ ACTIVE</h4>
+                            <p>Pakai dalam 7 hari terakhir</p>
+                        </div>
+                        <div class="status-card slowing">
+                            <h4>⚠️ SLOWING</h4>
+                            <p>8-14 hari tidak pakai</p>
+                        </div>
+                        <div class="status-card dormant">
+                            <h4>✕ DORMANT</h4>
+                            <p>>14 hari tidak pakai</p>
+                        </div>
+                    </div>
+                    
+                    <h3>Daily Actions</h3>
+                    
+                    <div class="action-item dormant-status">
+                        <strong>🔴 DORMANT (Priority 1)</strong>
+                        Hubungi dalam 5 hari setelah terdeteksi<br>
+                        ☐ Telepon/visit [Channel: TBD]<br>
+                        ☐ Tanya: kenapa tidak pakai?<br>
+                        ☐ Lihat CASE PLAYBOOK untuk action spesifik<br>
+                        ☐ Catat ke tracking sheet
+                        <div class="output">Root cause diidentifikasi, action diambil</div>
+                    </div>
+                    
+                    <div class="action-item slowing-status">
+                        <strong>🟡 SLOWING (Priority 2)</strong>
+                        Hubungi dalam 3 hari setelah terdeteksi<br>
+                        ☐ Chat/call [Channel: TBD]<br>
+                        ☐ Tawarkan: refresher training / one-on-one<br>
+                        ☐ Kumpulkan feedback<br>
+                        ☐ Catat ke tracking sheet
+                        <div class="output">Feedback dikumpulkan, support ditawarkan</div>
+                    </div>
+                    
+                    <div class="action-item active-status">
+                        <strong>🟢 ACTIVE (Maintenance)</strong>
+                        Weekly, tidak perlu daily<br>
+                        ☐ Kumpulkan feedback<br>
+                        ☐ Jika ada issue template → catat untuk GP Config<br>
+                        ☐ Jika semua OK → maintain momentum
+                        <div class="output">Feedback tercatat, momentum terjaga</div>
+                    </div>
+                    
+                    <h3 style="margin-top: 20px;">Weekly Review (Jumat)</h3>
+                    <div class="action-item">
+                        ☐ Hitung: % Active, % Slowing, % Dormant<br>
+                        ☐ Lihat trend: naik atau turun?<br>
+                        ☐ Categorize feedback (template, bug, training)<br>
+                        ☐ Report ke manager
+                        <div class="output">Weekly summary report</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PHASE 3: ONGOING -->
+            <div class="phase phase-3" onclick="togglePhase(this)">
+                <button class="toggle-btn">
+                    <span>🎯 Ongoing: Stabilization</span>
+                </button>
+                <div class="phase-content">
+                    <h3>Tujuan</h3>
+                    <p style="margin-bottom: 15px; color: #555; font-size: 13px;">Maintain adoption rate. Prevent churn. Continuous feedback.</p>
+                    
+                    <h3>Monitoring Frequency</h3>
+                    <div class="checklist">
+                        <div class="checklist-item">
+                            <input type="checkbox">
+                            <span><strong>Daily:</strong> Check Dormant/Slowing</span>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox">
+                            <span><strong>Weekly:</strong> Status summary + feedback</span>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox">
+                            <span><strong>Monthly:</strong> Hospital review meeting</span>
+                        </div>
+                    </div>
+                    
+                    <h3>Standard Actions (sama seperti Phase 2)</h3>
+                    <div class="action-item dormant-status" style="margin-bottom: 10px;">
+                        DORMANT → Hubungi dalam 5 hari (call/visit)
+                    </div>
+                    <div class="action-item slowing-status" style="margin-bottom: 10px;">
+                        SLOWING → Hubungi dalam 3 hari
+                    </div>
+                    <div class="action-item active-status" style="margin-bottom: 15px;">
+                        ACTIVE → Weekly feedback (tidak aggressive)
+                    </div>
+                    
+                    <h3>Additional Activities</h3>
+                    <div class="action-item">
+                        <strong>📖 Gather Success Stories</strong>
+                        ☐ Dokumentasi dokter yang sangat aktif<br>
+                        ☐ Share benefit mereka ke dokter lain
+                    </div>
+                    
+                    <div class="action-item">
+                        <strong>🎨 Template Customization</strong>
+                        ☐ Cek: sudah ada custom template?<br>
+                        ☐ Jika belum → recommend ke GP Config
+                    </div>
+                    
+                    <div class="action-item">
+                        <strong>🛡️ Churn Prevention</strong>
+                        ☐ Monitor dokter Active yang suddenly Slowing<br>
+                        ☐ Fast intervention sebelum jadi Dormant
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PHASE 4: LEGEND -->
+            <div class="phase phase-4" onclick="togglePhase(this)">
+                <button class="toggle-btn">
+                    <span>📋 Tools & Contacts</span>
+                </button>
+                <div class="phase-content">
+                    <h3>Tools yang Digunakan</h3>
+                    
+                    <div class="clarification">
+                        Monitoring tool untuk lihat status dokter real-time: [TBD]
+                    </div>
+                    
+                    <div class="clarification">
+                        Tracking sheet untuk record action & feedback: [TBD]
+                    </div>
+                    
+                    <div class="clarification">
+                        Communication channel (WhatsApp / Telepon / Visit): [TBD]
+                    </div>
+                    
+                    <h3 style="margin-top: 20px;">Escalation</h3>
+                    
+                    <div class="action-item">
+                        <strong>🔧 Technical Issue</strong>
+                        Dokter tidak bisa login / app error<br>
+                        → Hubungi [TBD - Engineering/IT]
+                    </div>
+                    
+                    <div class="action-item">
+                        <strong>🎨 Template Issue</strong>
+                        Template jelek / tidak sesuai workflow<br>
+                        → Hubungi [TBD - GP Config team]
+                    </div>
+                    
+                    <div class="action-item">
+                        <strong>👥 Training Issue</strong>
+                        Dokter tidak mengerti cara pakai<br>
+                        → Hubungi [TBD - Manager/Onboarding]
+                    </div>
+                    
+                    <div class="action-item">
+                        <strong>⚙️ Infrastructure</strong>
+                        Microphone / device offline<br>
+                        → Hubungi [TBD - Hospital IT]
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- QUICK ACTION GUIDE -->
+        <div class="weekly-section">
+            <h2>⚡ Quick Action Guide</h2>
+            
+            <h3 style="color: #667eea; margin-top: 20px; margin-bottom: 10px;">Saat mulai shift hari ini:</h3>
+            <div class="checklist">
+                <div class="checklist-item">
+                    <input type="checkbox">
+                    <span>Buka monitoring tool [TBD]</span>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox">
+                    <span>Filter dokter DORMANT (>14 hari)</span>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox">
+                    <span>Filter dokter SLOWING (8-14 hari)</span>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox">
+                    <span>Prioritaskan DORMANT dulu</span>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox">
+                    <span>Hubungi via [channel: TBD]</span>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox">
+                    <span>Catat ke tracking sheet</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- FOOTER -->
+        <div class="footer">
+            <p>📘 Doctor Success Playbook v1 Draft | Lihat juga: Case Playbook (untuk masalah spesifik)</p>
+        </div>
+    </div>
+    
+    <script>
+        function togglePhase(element) {
+            // Close all phases
+            document.querySelectorAll('.phase').forEach(phase => {
+                if (phase !== element) {
+                    phase.classList.remove('active');
+                }
+            });
+            // Toggle current phase
+            element.classList.toggle('active');
+        }
+    </script>
+</body>
+</html>
