@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluasi Adopsi Eluve — Juni 2026 · SHLV · SHKJ · MRCCC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --ink:#0B3550; --teal:#1C7293; --ice:#EAF2F6; --paper:#FFFFFF;
+  --green:#1E8E5A; --red:#B3402A; --amber:#C77D1E; --gray:#5A6B75;
+  --line:#D8E2E8;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{font-family:'Public Sans',system-ui,sans-serif;color:#22333D;background:var(--paper);line-height:1.55}
+.mono{font-family:'IBM Plex Mono',monospace}
+.serif{font-family:'Source Serif 4',Georgia,serif}
+
+/* ===== Header ===== */
+header{background:var(--ink);color:#fff;padding:2.4rem 1.5rem 2rem}
+.hwrap{max-width:1060px;margin:0 auto}
+.eyebrow{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:#8FD1C7;font-weight:600}
+h1{font-family:'Source Serif 4',serif;font-size:clamp(1.6rem,4vw,2.4rem);font-weight:700;margin:.4rem 0 .3rem}
+.hsub{color:#CADCFC;font-size:1rem}
+.hmeta{margin-top:1rem;font-size:.8rem;color:#9FB6C9}
+.hmeta .badge{display:inline-block;background:#12466B;border-radius:99px;padding:.2rem .7rem;margin-right:.5rem;color:#CADCFC}
+
+/* ===== Nav ===== */
+nav{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line);z-index:50;overflow-x:auto}
+.nwrap{max-width:1060px;margin:0 auto;display:flex;gap:.25rem;padding:.4rem 1rem}
+nav button{appearance:none;border:0;background:transparent;font:600 .85rem 'Public Sans';color:var(--gray);padding:.55rem .85rem;border-radius:8px;cursor:pointer;white-space:nowrap}
+nav button:hover{background:var(--ice);color:var(--ink)}
+nav button.on{background:var(--ink);color:#fff}
+nav button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+main{max-width:1060px;margin:0 auto;padding:1.8rem 1.5rem 3rem}
+section{display:none}
+section.on{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2{font-family:'Source Serif 4',serif;color:var(--ink);font-size:1.5rem;margin-bottom:.3rem}
+.lead{color:var(--gray);font-size:.92rem;margin-bottom:1.4rem}
+
+/* ===== KPI cards ===== */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.9rem;margin-bottom:1.6rem}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:1rem;box-shadow:0 2px 8px rgba(11,53,80,.06)}
+.kpi .n{font-family:'IBM Plex Mono',monospace;font-size:1.9rem;font-weight:600;color:var(--ink)}
+.kpi .n.g{color:var(--green)} .kpi .n.r{color:var(--red)} .kpi .n.t{color:var(--teal)}
+.kpi .l{font-size:.78rem;color:var(--gray);margin-top:.25rem}
+
+/* ===== Funnel strips (signature) ===== */
+.strips{display:flex;flex-direction:column;gap:1rem;margin-bottom:1.5rem}
+.strip{cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:1rem;background:#fff;transition:box-shadow .2s}
+.strip:hover{box-shadow:0 4px 14px rgba(11,53,80,.12)}
+.strip:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.strow{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.5rem}
+.strow .rs{font-family:'Source Serif 4',serif;font-weight:700;color:var(--ink);font-size:1.1rem}
+.strow .num{font-family:'IBM Plex Mono',monospace;font-size:.85rem;color:var(--gray)}
+.bar{height:22px;border-radius:6px;background:#F0D9D2;overflow:hidden;display:flex}
+.bar .fillA{background:var(--green);height:100%;width:0;transition:width 1s ease}
+.legend{display:flex;gap:1.2rem;font-size:.75rem;color:var(--gray);margin-top:.5rem}
+.dot{display:inline-block;width:9px;height:9px;border-radius:99px;margin-right:.3rem}
+.hint{font-size:.75rem;color:var(--teal);font-weight:600;margin-top:.4rem}
+
+/* ===== Cards & tables ===== */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;margin-bottom:1.4rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:1.1rem;box-shadow:0 2px 8px rgba(11,53,80,.05)}
+.card h3{font-size:.95rem;color:var(--ink);margin-bottom:.5rem}
+.tag{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:.15rem .6rem;margin-bottom:.5rem}
+.tag.g{background:#E2F3EA;color:var(--green)} .tag.a{background:#FBEEDB;color:var(--amber)} .tag.r{background:#F6E4DF;color:var(--red)} .tag.n{background:var(--ice);color:var(--teal)}
+table{width:100%;border-collapse:collapse;font-size:.88rem;background:#fff}
+th{background:var(--ink);color:#fff;font-weight:600;text-align:left;padding:.6rem .7rem;font-size:.8rem}
+td{padding:.6rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.tblwrap{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:1.4rem;overflow-x:auto}
+.up{color:var(--green);font-weight:700}.dn{color:var(--red);font-weight:700}
+.note{background:var(--ice);border-radius:12px;padding:1rem 1.1rem;font-size:.86rem;color:#33454F;margin-bottom:1.2rem}
+.note b{color:var(--ink)}
+.foot{font-size:.75rem;color:var(--gray);font-style:italic;margin-top:.8rem}
+
+/* ===== Proof cards ===== */
+.proof{display:flex;gap:1rem;align-items:center}
+.proof .pct{font-family:'IBM Plex Mono',monospace;font-size:1.7rem;font-weight:600;color:var(--green);min-width:5.2rem;text-align:center}
+.proof .who b{display:block;color:var(--ink);font-size:.92rem}
+.proof .who span{font-size:.78rem;color:var(--teal);font-weight:600}
+.proof .who p{font-size:.8rem;color:var(--gray);margin-top:.15rem}
+.arrowline{font-family:'IBM Plex Mono',monospace;font-size:1.15rem;font-weight:600}
+.arrowline .f{color:var(--red)} .arrowline .t{color:var(--green)}
+
+/* ===== Accordion ===== */
+details{border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:.7rem;overflow:hidden}
+summary{cursor:pointer;padding:.9rem 1.1rem;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:.7rem;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary .num{width:1.7rem;height:1.7rem;border-radius:99px;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}
+summary::after{content:"+";margin-left:auto;color:var(--gray);font-size:1.2rem}
+details[open] summary::after{content:"–"}
+details .body{padding:0 1.1rem 1rem 3.5rem;font-size:.87rem;color:#33454F}
+.chartbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:1.2rem;margin-bottom:1.4rem}
+.asks li{margin:0 0 .9rem 1.1rem;font-size:.92rem}
+.asks b{color:var(--ink)}
+/* Timeline perbaikan produk */
+.timeline{border-left:3px solid var(--teal);margin:1.2rem 0 1.4rem .6rem;padding-left:1.5rem;display:flex;flex-direction:column;gap:1.2rem}
+.tl{position:relative}
+.tl::before{content:"";position:absolute;left:-1.93rem;top:.3rem;width:11px;height:11px;border-radius:99px;background:var(--teal);border:2px solid #fff;box-shadow:0 0 0 2px var(--teal)}
+.tl.big::before{background:var(--green);box-shadow:0 0 0 2px var(--green)}
+.tld{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--teal);font-size:.8rem;letter-spacing:.04em}
+.tl.big .tld{color:var(--green)}
+.tlc b{color:var(--ink);font-size:.95rem}
+.tlc p{font-size:.86rem;color:#33454F;margin-top:.15rem}
+footer{border-top:1px solid var(--line);padding:1.3rem 1.5rem 2.2rem;font-size:.75rem;color:var(--gray)}
+.fwrap{max-width:1060px;margin:0 auto}
+@media(max-width:640px){.proof{flex-direction:row}.nwrap{padding:.4rem .5rem}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hwrap">
+    <div class="eyebrow">Eluve AI Scribe × Siloam Hospitals Group</div>
+    <h1>Evaluasi Adopsi — Juni 2026</h1>
+    <div class="hsub">SHLV &nbsp;·&nbsp; SHKJ &nbsp;·&nbsp; MRCCC — tiga rumah sakit terbesar: 394 dokter ter-onboard, mayoritas dari jaringan terpantau</div>
+    <div class="hmeta">
+      <span class="badge">Posisi akhir periode · snapshot 4 Juli 2026</span>
+      <span class="badge">Sumber: sistem monitoring Eluve + Review Dashboard</span>
+    </div>
+  </div>
+</header>
+
+<nav aria-label="Navigasi laporan"><div class="nwrap">
+  <button class="on" data-t="ringkasan">Ringkasan</button>
+  <button data-t="shlv">SHLV</button>
+  <button data-t="shkj">SHKJ</button>
+  <button data-t="mrccc">MRCCC</button>
+  <button data-t="bukti">Bukti &amp; Recovery</button>
+  <button data-t="dormant">Mengapa Belum Aktif</button>
+  <button data-t="produk">Perbaikan Produk</button>
+  <button data-t="usulan">Usulan Dukungan</button>
+</div></nav>
+
+<main>
+
+<!-- ============ RINGKASAN ============ -->
+<section id="ringkasan" class="on">
+  <h2 class="serif">Pernah memakai bukanlah adopsi berkelanjutan</h2>
+  <p class="lead">Seluruh 394 dokter di tiga RS ini telah menyelesaikan minimal satu sesi pasien dengan Eluve — namun baru 136 yang aktif dalam 7 hari terakhir. Gap 258 dokter adalah dokter yang pernah memakai lalu berhenti: mayoritas karena friksi yang teridentifikasi dan sebagian kini telah diperbaiki — bukan karena alat tidak dapat digunakan.</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="n" data-count="394">0</div><div class="l">dokter ter-onboard di 3 RS</div></div>
+    <div class="kpi"><div class="n g" data-count="136">0</div><div class="l">aktif — sesi dalam 7 hari terakhir</div></div>
+    <div class="kpi"><div class="n r" data-count="258">0</div><div class="l">belum aktif — mayoritas friksi teridentifikasi</div></div>
+    <div class="kpi"><div class="n t">▲ 3/3</div><div class="l">adopsi naik di ketiga RS minggu terakhir periode</div></div>
+  </div>
+
+  <div class="strips" role="list">
+    <div class="strip" role="listitem" tabindex="0" data-go="shlv">
+      <div class="strow"><span class="rs">SHLV</span><span class="num">66 aktif / 168 dokter · depth 22,0% · <span class="up">▲3,1 pp</span></span></div>
+      <div class="bar"><div class="fillA" data-w="39.3"></div></div>
+      <div class="hint">Klik untuk detail SHLV →</div>
+    </div>
+    <div class="strip" role="listitem" tabindex="0" data-go="shkj">
+      <div class="strow"><span class="rs">SHKJ</span><span class="num">35 aktif / 120 dokter · depth 25,3% · <span class="up">▲6,0 pp</span></span></div>
+      <div class="bar"><div class="fillA" data-w="29.2"></div></div>
+      <div class="hint">Klik untuk detail SHKJ →</div>
+    </div>
+    <div class="strip" role="listitem" tabindex="0" data-go="mrccc">
+      <div class="strow"><span class="rs">MRCCC</span><span class="num">35 aktif / 106 dokter · depth 22,2% · <span class="up">▲3,5 pp</span></span></div>
+      <div class="bar"><div class="fillA" data-w="33.0"></div></div>
+      <div class="hint">Klik untuk detail MRCCC →</div>
+    </div>
+  </div>
+  <div class="legend"><span><span class="dot" style="background:var(--green)"></span>Dokter aktif</span><span><span class="dot" style="background:#F0D9D2"></span>Belum aktif</span></div>
+
+  <div class="chartbox" style="margin-top:1.4rem">
+    <h3 style="color:var(--ink);margin-bottom:.7rem">Benchmark 3 RS</h3>
+    <canvas id="bench" height="120"></canvas>
+    <div style="margin-top:.9rem;padding-top:.8rem;border-top:1px solid var(--line);font-size:.82rem;color:#33454F">
+      <b style="color:var(--ink)">Cara membaca:</b> dua batang ini menghitung hal yang berbeda. Batang gelap menghitung <b>dokter</b> — dari seluruh dokter, berapa % yang memakai Eluve minimal sekali dalam 7 hari. Batang hijau menghitung <b>kunjungan pasien</b> — dari seluruh pasien yang diperiksa, berapa % kunjungan yang memakai Eluve. Batang hijau <i>bukan</i> bagian dari batang gelap.
+      Pola tiap RS menentukan resepnya: SHLV banyak pemakai namun pemakaian belum dalam → program <i>pendalaman</i>; SHKJ pemakai lebih sedikit namun paling dalam → program <i>perluasan</i> jumlah pemakai.
+    </div>
+  </div>
+
+  <div class="note"><b>Catatan metodologi.</b> Denominator memuat dokter yang telah menyelesaikan minimal satu sesi pasien (definisi onboarded yang disepakati dengan Engineering) — ukuran adopsi yang lebih jujur dari sekadar penyelesaian pelatihan. Aktif = dokter dengan sesi selesai dalam 7 hari terakhir; Depth = % kunjungan pasien yang menggunakan Eluve. Dokter yang praktik di lebih dari satu RS ditampilkan di setiap RS praktiknya dengan angka gabungan (atribusi kunjungan per-lokasi dalam pengembangan). Jaringan live saat ini 7 RS — SHMA dan SHASRI yang baru Go-Live belum tercakup penuh dalam evaluasi ini. <b>Perbaikan produk besar (16 template semua spesialisasi + UX baru) full launch 1 Juli</b> — kenaikan minggu terakhir merupakan sinyal awal pasca-rilis (lihat tab Perbaikan Produk).</div>
+</section>
+
+<!-- ============ SHLV ============ -->
+<section id="shlv">
+  <h2 class="serif">SHLV — Lippo Village</h2>
+  <p class="lead">Basis dokter terbesar di jaringan, sekaligus rumah para champion nasional.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="n">168</div><div class="l">dokter ter-onboard</div></div>
+    <div class="kpi"><div class="n g">66</div><div class="l">aktif (39%)</div></div>
+    <div class="kpi"><div class="n t">22,0%</div><div class="l">depth 7 hari</div></div>
+    <div class="kpi"><div class="n g">▲3,1 pp</div><div class="l">momentum minggu terakhir</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><span class="tag g">Kekuatan</span><h3>66 dokter aktif — terbanyak di jaringan</h3><p style="font-size:.87rem;color:#33454F">Termasuk champion dengan depth tertinggi: Prof. Dr. dr. Eka Julianta W., SpBS (97,6%) dan dr. Raymond Ongkie, SpA (95,6%). Departemen menonjol: Andrologi (63,0%).</p></div>
+    <div class="card"><span class="tag r">Gap terbesar</span><h3>102 dokter dormant — populasi rescue terbesar</h3><p style="font-size:.87rem;color:#33454F">Keluhan yang tercatat paling sering: catatan terlalu panjang &amp; pembuatan lambat (kini sudah diperbaiki), kendala mikrofon/browser (audit perangkat berjalan).</p></div>
+  </div>
+  <div class="card"><span class="tag a">Quick win</span><h3>Re-engagement massal + audit perangkat</h3><p style="font-size:.87rem;color:#33454F">Sosialisasi perbaikan produk (template ringkas, kecepatan) ke 102 dokter dormant melalui manajemen RS, diprioritaskan ke dokter berpengaruh dan bervolume pasien tinggi — dibarengi verifikasi Chrome &amp; mikrofon per ruangan.</p></div>
+</section>
+
+<!-- ============ SHKJ ============ -->
+<section id="shkj">
+  <h2 class="serif">SHKJ — Kebon Jeruk</h2>
+  <p class="lead">Pemakai paling dalam dan momentum tercepat — tantangannya melebarkan basis pemakai.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="n">120</div><div class="l">dokter ter-onboard</div></div>
+    <div class="kpi"><div class="n g">35</div><div class="l">aktif (29%)</div></div>
+    <div class="kpi"><div class="n t">25,3%</div><div class="l">depth 7 hari — tertinggi dari 3 RS</div></div>
+    <div class="kpi"><div class="n g">▲6,0 pp</div><div class="l">momentum tertinggi dari 3 RS</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><span class="tag g">Kekuatan</span><h3>Depth &amp; momentum tertinggi</h3><p style="font-size:.87rem;color:#33454F">Dokter yang memakai, memakainya dalam: Paru mencapai 50,7% depth departemen; dr. Maria Ratna Andijani, SpOG stabil di 71,2%.</p></div>
+    <div class="card"><span class="tag r">Gap terbesar</span><h3>Tingkat aktif terendah (29%)</h3><p style="font-size:.87rem;color:#33454F">Beberapa departemen masih 0% aktif (antara lain Kardiologi dan Gigi) — pola menunjukkan kecocokan template per spesialisasi sebagai pembeda utama.</p></div>
+  </div>
+  <div class="card"><span class="tag a">Quick win</span><h3>Re-engagement departemen 0% + prioritas kustomisasi template</h3><p style="font-size:.87rem;color:#33454F">Mulai dari departemen bervolume besar yang belum tersentuh; gandeng dokter panutan tiap departemen untuk sesi template bersama tim Eluve.</p></div>
+</section>
+
+<!-- ============ MRCCC ============ -->
+<section id="mrccc">
+  <h2 class="serif">MRCCC — Semanggi</h2>
+  <p class="lead">Bukti pola paling jelas: departemen yang template-nya cocok tumbuh cepat, yang belum — stagnan.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="n">106</div><div class="l">dokter ter-onboard</div></div>
+    <div class="kpi"><div class="n g">35</div><div class="l">aktif (33%)</div></div>
+    <div class="kpi"><div class="n t">22,2%</div><div class="l">depth 7 hari</div></div>
+    <div class="kpi"><div class="n g">▲3,5 pp</div><div class="l">momentum minggu terakhir</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><span class="tag g">Kekuatan</span><h3>Departemen unggulan tumbuh cepat</h3><p style="font-size:.87rem;color:#33454F">Urologi mencapai depth 43,8% (▲17,1 pp dalam seminggu), dipimpin dr. Rachmat Budi Santoso, SpU (K) di 88%.</p></div>
+    <div class="card"><span class="tag r">Gap terbesar</span><h3>Departemen dormant hampir penuh</h3><p style="font-size:.87rem;color:#33454F">Pulmonologi dan Radiation Oncology mayoritas belum aktif — kandidat utama program template &amp; re-engagement berikutnya.</p></div>
+  </div>
+  <div class="card"><span class="tag a">Quick win</span><h3>Replikasi pola departemen unggulan</h3><p style="font-size:.87rem;color:#33454F">Formula Urologi (template sesuai + dokter panutan aktif) diterapkan ke departemen dormant satu per satu — terukur per departemen setiap bulan.</p></div>
+</section>
+
+<!-- ============ BUKTI ============ -->
+<section id="bukti">
+  <h2 class="serif">Alat ini terbukti bekerja</h2>
+  <p class="lead">Ketika friksi terselesaikan, pemakaian bisa mencakup hampir seluruh kunjungan pasien — dan dokter yang sempat berhenti bisa kembali dengan cepat.</p>
+
+  <div class="grid2">
+    <div class="card"><div class="proof"><div class="pct">97,6%</div><div class="who"><b>Prof. Dr. dr. Eka Julianta W., SpBS</b><span>Bedah Saraf · SHLV</span><p>Hampir seluruh kunjungan pasien memakai Eluve</p></div></div></div>
+    <div class="card"><div class="proof"><div class="pct">95,6%</div><div class="who"><b>dr. Raymond Ongkie, SpA</b><span>Anak · SHLV</span><p>Konsisten &gt;95% sejak akhir 2025</p></div></div></div>
+    <div class="card"><div class="proof"><div class="pct">71,2%</div><div class="who"><b>dr. Maria Ratna Andijani, SpOG</b><span>Obgyn · SHKJ</span><p>Depth stabil di atas 70%</p></div></div></div>
+    <div class="card"><div class="proof"><div class="pct">88%</div><div class="who"><b>dr. Rachmat Budi Santoso, SpU (K)</b><span>Urologi · MRCCC</span><p>Naik ▲34 pp dalam seminggu terakhir</p></div></div></div>
+  </div>
+
+  <h2 class="serif" style="font-size:1.2rem;margin-top:1.6rem">Kembali setelah perbaikan produk</h2>
+  <p class="lead">Perbaikan kecepatan &amp; template ringkas telah dirilis — dokter yang mencoba kembali langsung naik dalam satu minggu.</p>
+  <div class="grid2">
+    <div class="card"><div class="arrowline"><span class="f">0%</span> → <span class="t">36%</span></div><div class="who" style="margin-top:.4rem"><b style="color:var(--ink);font-size:.92rem">Dokter Spesialis Paru</b><br><span style="font-size:.78rem;color:var(--teal);font-weight:600">SHKJ</span></div></div>
+    <div class="card"><div class="arrowline"><span class="f">19%</span> → <span class="t">100%</span></div><div class="who" style="margin-top:.4rem"><b style="color:var(--ink);font-size:.92rem">Dokter Spesialis Urologi</b><br><span style="font-size:.78rem;color:var(--teal);font-weight:600">SHLV</span></div></div>
+    <div class="card"><div class="arrowline"><span class="f">0%</span> → <span class="t">100%</span></div><div class="who" style="margin-top:.4rem"><b style="color:var(--ink);font-size:.92rem">Dokter Spesialis Jantung</b><br><span style="font-size:.78rem;color:var(--teal);font-weight:600">SHLV</span></div></div>
+  </div>
+  <p class="foot">Kenaikan berkorelasi dengan rilis perbaikan produk dan kontak ulang tim — bukan klaim kausalitas tunggal. Identitas dokter pada kasus pemulihan dianonimkan untuk menjaga relasi profesional; detail tersedia internal.</p>
+</section>
+
+<!-- ============ DORMANT ============ -->
+<section id="dormant">
+  <h2 class="serif">Mengapa 258 dokter belum aktif</h2>
+  <p class="lead">Kategori dari catatan lapangan tim — mayoritas dapat diperbaiki, sebagian sudah diperbaiki. Klik tiap kategori untuk detail.</p>
+
+  <details open><summary><span class="num" style="background:var(--green)">1</span> Catatan terlalu panjang / pembuatan lambat</summary><div class="body">Keluhan yang paling sering tercatat di data lapangan. <b style="color:var(--green)">Sudah diperbaiki</b> — sejak 19 Juni waktu pembuatan catatan menjadi 15–20 detik, disusul template ringkas. Yang dibutuhkan sekarang: sosialisasi ulang, karena sebagian besar dokter dormant berhenti <i>sebelum</i> perbaikan ini dirilis dan belum mengetahuinya. Detail di tab Perbaikan Produk.</div></details>
+  <details><summary><span class="num" style="background:var(--amber)">2</span> Gaya SOAP belum sesuai spesialisasi</summary><div class="body">Preferensi penulisan berbeda per departemen. <b style="color:var(--amber)">Sudah dijawab</b> — per 1 Juli, 16 template untuk semua spesialisasi telah full launch, dibangun bersama dokter tiap departemen. Pola di MRCCC menunjukkan departemen yang template-nya sesuai tumbuh paling cepat — kini seluruh spesialisasi mendapat perlakuan yang sama.</div></details>
+  <details><summary><span class="num" style="background:var(--amber)">3</span> Kendala perangkat &amp; browser</summary><div class="body">Mikrofon, device ruangan, dan browser default yang bukan Chrome. <b style="color:var(--amber)">Audit berjalan</b> — pemetaan sistematis sedang dilakukan; penyelesaiannya membutuhkan dukungan IT rumah sakit (lihat Usulan Dukungan #2).</div></details>
+  <details><summary><span class="num" style="background:var(--gray)">4</span> Tidak lagi praktik / cuti panjang</summary><div class="body">Sebagian kecil data memerlukan pembersihan. <b>Data cleansing</b> — dikeluarkan dari target adopsi agar angka mencerminkan populasi yang benar-benar dapat dijangkau.</div></details>
+  <details><summary><span class="num" style="background:var(--ink)">5</span> Memilih tidak memakai (tanpa blocker)</summary><div class="body">Segmen di mana kebijakan direksi paling efektif. <b>Menunggu hasil audit</b> — proporsi pasti tiap kategori berasal dari audit 15 dokter dormant (5 per RS) yang sedang berjalan dan disampaikan dalam meeting.</div></details>
+
+  <div class="note" style="margin-top:1.2rem"><b>Implikasi untuk kebijakan.</b> Kewajiban pemakaian hanya efektif untuk kategori 5. Kategori 1–3 harus dibereskan lebih dulu agar kebijakan tidak memicu keluhan “diwajibkan memakai alat yang belum bisa berjalan di ruangannya”.</div>
+</section>
+
+<!-- ============ PERBAIKAN PRODUK ============ -->
+<section id="produk">
+  <h2 class="serif">Yang sudah kami perbaiki — Juni ke Juli</h2>
+  <p class="lead">Setiap keluhan yang tercatat di lapangan dijawab dengan perbaikan produk. Angka Juni adalah potret <i>sebelum</i> mayoritas perbaikan ini mendarat penuh.</p>
+
+  <div class="timeline">
+    <div class="tl"><div class="tld">19 JUN</div><div class="tlc"><b>Peningkatan performa + Template OBGYN v19</b><p>Waktu pembuatan catatan kini 15–20 detik — menjawab langsung keluhan yang paling sering tercatat (pembuatan lambat).</p></div></div>
+    <div class="tl"><div class="tld">25–26 JUN</div><div class="tlc"><b>Rollout template lanjutan</b><p>Template OBGYN v19 tersosialisasi ke dokter pengguna; General Surgery v26 (format super ringkas) dan Psychiatry v26 dirilis.</p></div></div>
+    <div class="tl big"><div class="tld">1 JUL — FULL LAUNCH</div><div class="tlc"><b>16 template untuk semua spesialisasi + UX baru</b><p>Seluruh spesialisasi kini memiliki template yang disesuaikan, ditambah antarmuka baru dengan perekaman satu klik — menjawab keluhan gaya SOAP dan kemudahan pemakaian sekaligus.</p></div></div>
+    <div class="tl"><div class="tld">5 JUL</div><div class="tlc"><b>Evaluasi UX baru — berjalan</b><p>Review dampak template dan antarmuka baru terhadap adopsi di seluruh dokter.</p></div></div>
+  </div>
+
+  <div class="note"><b>Sinyal awal pasca-rilis.</b> Kenaikan adopsi minggu terakhir di ketiga RS (▲3,1 · ▲6,0 · ▲3,5 pp) terekam hanya beberapa hari setelah full launch 1 Juli — konsisten di tiga RS sekaligus, dan akan tervalidasi penuh dalam evaluasi Juli.</div>
+</section>
+
+<!-- ============ USULAN ============ -->
+<section id="usulan">
+  <h2 class="serif">4 dukungan yang kami mohon</h2>
+  <p class="lead">Seluruhnya berada dalam wewenang direksi RS — dapat mulai berjalan minggu depan.</p>
+  <ol class="asks">
+    <li><b>Kebijakan pemakaian bertahap</b> — dimulai dari dokter yang perangkat &amp; akunnya terverifikasi siap. Bukan serentak, agar tidak ada dokter yang diwajibkan memakai alat yang belum berjalan di ruangannya.</li>
+    <li><b>Google Chrome sebagai default di device OPD</b> — kebijakan IT tingkat RS yang menghilangkan hambatan teknis terbesar, tanpa menunggu kebijakan grup.</li>
+    <li><b>Integrasi ke SOP operasional</b> — persiapan mikrofon &amp; sesi dalam briefing pagi perawat (Head of Nurse), dan review scorecard mingguan oleh Head of Doctor.</li>
+    <li><b>Menjadi reference site bagi 35 RS berikutnya</b> — testimoni direksi dan kunjungan studi, agar keberhasilan tiga RS terbesar menjadi standar rollout jaringan.</li>
+  </ol>
+
+  <div class="grid2" style="margin-top:1.4rem">
+    <div class="card"><span class="tag n">Hari ini</span><h3>Konfirmasi 4 dukungan</h3><p style="font-size:.85rem;color:#33454F">Dari masing-masing direksi, sebelum meeting berakhir.</p></div>
+    <div class="card"><span class="tag n">Dalam 48 jam</span><h3>Ringkasan satu halaman per RS</h3><p style="font-size:.85rem;color:#33454F">Angka, komitmen, PIC, dan tanggal — dikirim ke tiap direksi.</p></div>
+    <div class="card"><span class="tag n">Setiap bulan</span><h3>Scorecard &amp; benchmark 3 RS</h3><p style="font-size:.85rem;color:#33454F">Kemajuan terukur dikirim rutin ke direksi — bukan laporan satu kali.</p></div>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="fwrap">
+  Eluve Indonesia — dikembangkan bersama para dokter Siloam sejak November 2024 · Evaluasi Juni 2026, snapshot data 4 Juli 2026 · Dokumen internal, memuat data performa individual — mohon tidak disebarkan di luar peserta meeting.
+</div></footer>
+
+<script>
+// Tabs
+const tabs=document.querySelectorAll('nav button');
+const secs=document.querySelectorAll('main section');
+function go(t){
+  tabs.forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  secs.forEach(s=>s.classList.toggle('on',s.id===t));
+  window.scrollTo({top:0});
+  if(t==='ringkasan')animateStrips();
+}
+tabs.forEach(b=>b.addEventListener('click',()=>go(b.dataset.t)));
+document.querySelectorAll('.strip').forEach(s=>{
+  s.addEventListener('click',()=>go(s.dataset.go));
+  s.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(s.dataset.go);}});
+});
+
+// Animated counters
+function animateCounters(){
+  document.querySelectorAll('[data-count]').forEach(el=>{
+    const end=+el.dataset.count;let cur=0;const step=Math.max(1,Math.round(end/40));
+    const tick=()=>{cur=Math.min(end,cur+step);el.textContent=cur;if(cur<end)requestAnimationFrame(tick);};
+    requestAnimationFrame(tick);
+  });
+}
+// Strips
+function animateStrips(){
+  document.querySelectorAll('.fillA').forEach(f=>{f.style.width='0';requestAnimationFrame(()=>{setTimeout(()=>{f.style.width=f.dataset.w+'%';},60);});});
+}
+animateCounters();animateStrips();
+
+// Benchmark chart
+const ctx=document.getElementById('bench');
+new Chart(ctx,{type:'bar',data:{
+  labels:['SHLV','SHKJ','MRCCC'],
+  datasets:[
+    {label:'% DOKTER yang memakai (7 hari)',data:[39.3,29.2,33.0],backgroundColor:'#0B3550',borderRadius:4},
+    {label:'% KUNJUNGAN PASIEN yang memakai (7 hari)',data:[22.0,25.3,22.2],backgroundColor:'#6BB8A8',borderRadius:4}
+  ]},
+  options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{family:'Public Sans'}}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.parsed.y.toLocaleString('id-ID')}%`}}},
+  scales:{y:{beginAtZero:true,max:45,ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}}}
+});
+</script>
+</body>
+</html>
